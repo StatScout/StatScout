@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StatScout</title>
+<style>
+:root{--bg:#eef2e9;--card:#fff;--ink:#15251b;--mute:#5f7266;--line:#d3dccd;--pitch:#1c5c3a;--chip:#e4ecdf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif;padding:max(18px,env(safe-area-inset-top)) 16px max(40px,env(safe-area-inset-bottom))}
+main{max-width:620px;margin:0 auto}
+h1,h2,h3,.ko{font-family:"Avenir Next Condensed","Arial Narrow",system-ui,sans-serif}
+h1{font-size:34px;margin:0;letter-spacing:.01em}
+.sub{color:var(--mute);margin:2px 0 20px;font-size:14px}
+h2{font-size:19px;margin:22px 0 8px;color:var(--pitch)}
+.fx{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 8px;font:inherit;color:inherit}
+.ko{font-size:22px;font-weight:700;color:var(--pitch);min-width:56px}
+.fx span:last-child{flex:1}
+.back{background:none;border:0;color:var(--pitch);font:inherit;font-weight:600;padding:6px 0;margin-bottom:6px}
+h3{font-size:24px;margin:18px 0 2px}
+.note{color:var(--mute);font-size:13px;margin:0 0 8px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 6px}
+summary{list-style:none;padding:10px 12px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+.nm{font-weight:600;display:block;margin-bottom:6px}
+.t{display:flex;gap:6px;flex-wrap:wrap}
+.t i{font-style:normal;background:var(--chip);border-radius:6px;padding:2px 8px;font-size:13px;color:var(--mute)}
+.t b{color:var(--ink);font-size:15px;margin-right:4px}
+.g{padding:2px 12px 12px;font-size:14px}
+.g div{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:5px 0}
+.g span{color:var(--mute)}
+.g em{font-style:normal;letter-spacing:.35em;font-variant-numeric:tabular-nums}
+.empty{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>StatScout</h1>
+<p class="sub" id="sub">Loading fixtures…</p>
+<div id="app"></div>
+</main>
+<script>
+const L=[["sot","On target"],["g","Goals"],["c","Cards"],["f","Fouls"],["fd","Fouled"]];
+const sum=a=>a.reduce((s,v)=>s+(v||0),0);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const app=document.getElementById("app"),sub=document.getElementById("sub");
+let D;
+fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{D=d;list()}).catch(()=>{
+  sub.textContent="";
+  app.innerHTML='<div class="empty">No stats yet. Run the update from the Actions tab on GitHub, then reload this page.</div>';
+});
+function list(){
+  sub.textContent="Player form over the last 5 games. Updated "+D.updated+".";
+  if(!D.fixtures.length){app.innerHTML='<div class="empty">No Premier League fixtures in the next 7 days.</div>';return}
+  let h="",day="";
+  D.fixtures.forEach((f,i)=>{
+    if(f.day!==day){day=f.day;h+="<h2>"+esc(day)+"</h2>"}
+    h+='<button class="fx" onclick="show('+i+')"><span class="ko">'+f.ko+'</span><span>'+esc(f.home.name)+" v "+esc(f.away.name)+"</span></button>";
+  });
+  app.innerHTML=h;scrollTo(0,0);
+}
+function player(x){
+  const p=D.players[x.id];
+  if(!p)return'<details><summary><span class="nm">'+esc(x.n)+'</span></summary></details>';
+  const chips=L.map(([k,l])=>'<i><b>'+sum(p[k])+"</b>"+l+"</i>").join("");
+  const rows=L.map(([k,l])=>"<div><span>"+l+"</span><em>"+p[k].map(v=>v==null?"–":v).join(" ")+"</em></div>").join("");
+  return'<details><summary><span class="nm">'+esc(x.n)+'</span><span class="t">'+chips+'</span></summary><div class="g">'+rows+"</div></details>";
+}
+function side(t){
+  let h="<h3>"+esc(t.name)+"</h3>";
+  if(!t.xi.length)return h+'<p class="note">No recent matches found for this team.</p>';
+  h+='<p class="note">Likely XI: the starters from their last match ('+t.xiDate+"). Tap a player for each game, newest first. A dash means they did not play.</p>";
+  return h+t.xi.map(player).join("");
+}
+function show(i){
+  const f=D.fixtures[i];
+  app.innerHTML='<button class="back" onclick="list()">‹ All fixtures</button><div class="ko">'+f.ko+" · "+esc(f.day)+"</div>"+side(f.home)+side(f.away);
+  scrollTo(0,0);
+}
+</script>
+</body>
+</html>
