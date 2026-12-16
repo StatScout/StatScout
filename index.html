@@ -20,16 +20,22 @@ h2{font-size:19px;margin:22px 0 8px;color:var(--pitch)}
 h3{font-size:24px;margin:18px 0 2px}
 .note{color:var(--mute);font-size:13px;margin:0 0 8px}
 details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 6px}
-summary{list-style:none;padding:10px 12px;cursor:pointer}
+summary{list-style:none;padding:9px 10px;cursor:pointer;display:flex;gap:10px;align-items:center}
 summary::-webkit-details-marker{display:none}
-.nm{font-weight:600;display:block;margin-bottom:6px}
-.t{display:flex;gap:6px;flex-wrap:wrap}
-.t i{font-style:normal;background:var(--chip);border-radius:6px;padding:2px 8px;font-size:13px;color:var(--mute)}
-.t b{color:var(--ink);font-size:15px;margin-right:4px}
-.g{padding:2px 12px 12px;font-size:14px}
-.g div{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:5px 0}
+.ph{position:relative;overflow:hidden;width:44px;height:44px;border-radius:50%;background:var(--chip);flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--mute)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pb{flex:1;min-width:0}
+.nm{font-weight:600;display:block;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t{display:flex;gap:5px}
+.t i{font-style:normal;background:var(--chip);border-radius:6px;width:40px;padding:3px 0 2px;text-align:center;font-size:10px;line-height:1.15;color:var(--mute)}
+.t b{display:block;color:var(--ink);font-size:14px}
+.ch{width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 4px 4px 0;flex:none;transition:transform .15s}
+details[open] .ch{transform:rotate(-135deg);margin:4px 4px 0 0}
+.g{padding:0 10px 10px}
+.g div{display:grid;grid-template-columns:58px repeat(5,1fr);gap:4px;align-items:center;padding:3px 0;font-size:13px}
 .g span{color:var(--mute)}
-.g em{font-style:normal;letter-spacing:.35em;font-variant-numeric:tabular-nums}
+.g em{font-style:normal;text-align:center;background:var(--chip);border-radius:5px;padding:2px 0;font-variant-numeric:tabular-nums}
+.g .h em{background:none;font-size:10px;color:var(--mute)}
 .empty{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
 </style>
 </head>
@@ -59,12 +65,15 @@ function list(){
   });
   app.innerHTML=h;scrollTo(0,0);
 }
+const ini=n=>n.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
 function player(x){
   const p=D.players[x.id];
-  if(!p)return'<details><summary><span class="nm">'+esc(x.n)+'</span></summary></details>';
-  const chips=L.map(([k,l])=>'<i><b>'+sum(p[k])+"</b>"+l+"</i>").join("");
-  const rows=L.map(([k,l])=>"<div><span>"+l+"</span><em>"+p[k].map(v=>v==null?"–":v).join(" ")+"</em></div>").join("");
-  return'<details><summary><span class="nm">'+esc(x.n)+'</span><span class="t">'+chips+'</span></summary><div class="g">'+rows+"</div></details>";
+  const head='<span class="ph">'+esc(ini(x.n))+'<img loading="lazy" alt="" src="https://cdn.sportmonks.com/images/soccer/players/'+(x.id%32)+"/"+x.id+'.png" onerror="this.remove()"></span>';
+  if(!p)return"<details><summary>"+head+'<span class="pb"><span class="nm">'+esc(x.n)+"</span></span></summary></details>";
+  const sq=L.map(([k,l])=>"<i><b>"+sum(p[k])+"</b>"+l+"</i>").join("");
+  const hd='<div class="h"><span></span><em>Newest</em><em></em><em></em><em></em><em>Oldest</em></div>';
+  const rows=L.map(([k,l])=>"<div><span>"+l+"</span>"+p[k].map(v=>"<em>"+(v==null?"–":v)+"</em>").join("")+"</div>").join("");
+  return"<details><summary>"+head+'<span class="pb"><span class="nm">'+esc(x.n)+'</span><span class="t">'+sq+'</span></span><span class="ch"></span></summary><div class="g">'+hd+rows+"</div></details>";
 }
 function side(t){
   let h="<h3>"+esc(t.name)+"</h3>";
