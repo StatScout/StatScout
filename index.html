@@ -15,7 +15,11 @@ h1{font-size:34px;margin:0;letter-spacing:.01em}
 h2{font-size:19px;margin:22px 0 8px;color:var(--pitch)}
 .fx{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 8px;font:inherit;color:inherit}
 .ko{font-size:22px;font-weight:700;color:var(--pitch);min-width:56px}
-.fx span:last-child{flex:1}
+.tm{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;min-width:0}
+.tm small{font-size:12px;line-height:1.2}
+.bd{width:34px;height:34px;object-fit:contain;display:block}
+.vs{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+h3 .bd{display:inline-block;vertical-align:middle;width:28px;height:28px;margin-right:8px}
 .back{background:none;border:0;color:var(--pitch);font:inherit;font-weight:600;padding:6px 0;margin-bottom:6px}
 h3{font-size:24px;margin:18px 0 2px}
 .note{color:var(--mute);font-size:13px;margin:0 0 8px}
@@ -61,11 +65,12 @@ function list(){
   let h="",day="";
   D.fixtures.forEach((f,i)=>{
     if(f.day!==day){day=f.day;h+="<h2>"+esc(day)+"</h2>"}
-    h+='<button class="fx" onclick="show('+i+')"><span class="ko">'+f.ko+'</span><span>'+esc(f.home.name)+" v "+esc(f.away.name)+"</span></button>";
+    h+='<button class="fx" onclick="show('+i+')"><span class="ko">'+f.ko+'</span><span class="tm">'+badge(f.home)+"<small>"+esc(f.home.name)+'</small></span><span class="vs">vs</span><span class="tm">'+badge(f.away)+"<small>"+esc(f.away.name)+"</small></span></button>";
   });
   app.innerHTML=h;scrollTo(0,0);
 }
 const ini=n=>n.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+const badge=t=>t.id?'<img class="bd" alt="" src="https://cdn.sportmonks.com/images/soccer/teams/'+(t.id%32)+"/"+t.id+'.png" onerror="this.style.visibility=\'hidden\'">':'<span class="bd"></span>';
 function player(x){
   const p=D.players[x.id];
   const head='<span class="ph">'+esc(ini(x.n))+'<img loading="lazy" alt="" src="https://cdn.sportmonks.com/images/soccer/players/'+(x.id%32)+"/"+x.id+'.png" onerror="this.remove()"></span>';
@@ -76,7 +81,7 @@ function player(x){
   return"<details><summary>"+head+'<span class="pb"><span class="nm">'+esc(x.n)+'</span><span class="t">'+sq+'</span></span><span class="ch"></span></summary><div class="g">'+hd+rows+"</div></details>";
 }
 function side(t){
-  let h="<h3>"+esc(t.name)+"</h3>";
+  let h="<h3>"+badge(t)+esc(t.name)+"</h3>";
   if(!t.xi.length)return h+'<p class="note">No recent matches found for this team.</p>';
   h+='<p class="note">Likely XI: the starters from their last match ('+t.xiDate+"). Tap a player for each game, newest first. A dash means they did not play.</p>";
   return h+t.xi.map(player).join("");
