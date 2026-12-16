@@ -72,7 +72,7 @@ for f in fixtures:
     sides = {p["meta"]["location"]: p for p in f["participants"]}
     item = {"id": f["id"], "day": k.strftime("%A %-d %B"), "ko": k.strftime("%H:%M")}
     for s in ("home", "away"):
-        item[s] = {"name": sides[s]["name"], **team(sides[s]["id"])}
+        item[s] = {"id": sides[s]["id"], "name": sides[s]["name"], **team(sides[s]["id"])}
     out.append(item)
 
 with open("data.json", "w", encoding="utf-8") as fh:
