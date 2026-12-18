@@ -28,6 +28,7 @@ details{background:var(--card);border:1px solid var(--line);border-radius:10px;m
 summary{list-style:none;padding:9px 10px;cursor:pointer;display:flex;gap:10px;align-items:center}
 summary::-webkit-details-marker{display:none}
 .ph{position:relative;overflow:hidden;width:44px;height:44px;border-radius:50%;background:var(--chip);flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--mute)}
+.ph svg{width:100%;height:100%;display:block}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pb{flex:1;min-width:0}
 .nm{font-weight:600;display:block;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -70,11 +71,22 @@ function list(){
   });
   app.innerHTML=h;scrollTo(0,0);
 }
+const SK=["#f5d0b5","#e0ac84","#c68642","#8d5524","#5c3a1e"],HR=["#1b1b1b","#4a3321","#8b5a2b","#d9a441","#7a7a7a"],KT=["#c8102e","#1e50a0","#f2c200","#2e7d32","#6a1b9a","#e87722","#00a3a3","#303030"];
+const hs=n=>{n=Math.imul(n^n>>>16,2246822507);n=Math.imul(n^n>>>13,3266489909);return(n^n>>>16)>>>0};
+function avatar(pid,tid){
+  const r=hs(pid),sk=SK[r%5],hr=HR[(r>>3)%5],st=(r>>6)%3,kit=KT[hs(tid||0)%8];
+  return'<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="#dfe8da"/>'
+  +(st==2?'<circle cx="24" cy="17" r="12" fill="'+hr+'"/>':"")
+  +'<path d="M5 48c1-10 8-13 19-13s18 3 19 13z" fill="'+kit+'"/><rect x="20" y="29" width="8" height="8" fill="'+sk+'"/><circle cx="24" cy="22" r="10" fill="'+sk+'"/>'
+  +(st==0?'<path d="M14 21a10 10 0 0 1 20 0q-10-5-20 0z" fill="'+hr+'"/>':"")
+  +(st==1?'<path d="M14 20a10 10 0 0 1 20 0q-10-8-20 0z" fill="'+hr+'"/>':"")
+  +'<circle cx="20" cy="23" r="1.2" fill="#222"/><circle cx="28" cy="23" r="1.2" fill="#222"/><path d="M20 27q4 3 8 0" stroke="#222" fill="none" stroke-width="1.2" stroke-linecap="round"/></svg>';
+}
 const ini=n=>n.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
 const badge=t=>t.id?'<img class="bd" alt="" src="https://cdn.sportmonks.com/images/soccer/teams/'+(t.id%32)+"/"+t.id+'.png" onerror="this.style.visibility=\'hidden\'">':'<span class="bd"></span>';
-function player(x){
+function player(x,tid){
   const p=D.players[x.id];
-  const head='<span class="ph">'+esc(ini(x.n))+'<img loading="lazy" alt="" src="https://cdn.sportmonks.com/images/soccer/players/'+(x.id%32)+"/"+x.id+'.png" onerror="this.remove()"></span>';
+  const head='<span class="ph">'+avatar(x.id,tid)+'</span>';
   if(!p)return"<details><summary>"+head+'<span class="pb"><span class="nm">'+esc(x.n)+"</span></span></summary></details>";
   const sq=L.map(([k,l])=>"<i><b>"+sum(p[k])+"</b>"+l+"</i>").join("");
   const hd='<div class="h"><span></span><em>Newest</em><em></em><em></em><em></em><em>Oldest</em></div>';
@@ -85,7 +97,7 @@ function side(t){
   let h="<h3>"+badge(t)+esc(t.name)+"</h3>";
   if(!t.xi.length)return h+'<p class="note">No recent matches found for this team.</p>';
   h+='<p class="note">Likely XI: the starters from their last match ('+t.xiDate+"). Tap a player for each game, newest first. A dash means they did not play.</p>";
-  return h+t.xi.map(player).join("");
+  return h+t.xi.map(x=>player(x,t.id)).join("");
 }
 function show(i){
   const f=D.fixtures[i];
