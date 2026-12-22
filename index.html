@@ -35,6 +35,18 @@ summary::-webkit-details-marker{display:none}
 .ld{--b:#d4efdb;--c:#1f6a3a}
 .t i{font-style:normal;background:var(--b);color:var(--c);border-radius:8px;width:46px;padding:4px 0 3px;text-align:center;font-size:10px;font-weight:600;line-height:1.1;white-space:nowrap}
 .z{opacity:.38}
+.xi{background:none;border:0;margin:0}
+.xs{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-weight:600;margin-bottom:8px;justify-content:space-between}
+.xs::after{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 4px 4px 0;transition:transform .15s}
+.xi[open]>.xs::after{transform:rotate(-135deg);margin:4px 4px 0 0}
+.rk{width:20px;text-align:center;font:700 17px/1 "Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;color:var(--mute);flex:none;margin-right:-4px}
+.tg{font-weight:500;color:var(--mute);font-size:12px}
+.t i.hl{outline:2px solid #1a5a9a;outline-offset:1px}
+.ctl{display:flex;gap:8px;align-items:flex-end;margin:10px 0 4px}
+.ctl label{flex:1;display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:3px}
+.ctl select{font:600 16px -apple-system,system-ui,sans-serif;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.pill{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 14px;font:600 14px -apple-system,system-ui,sans-serif}
+.pill.on{background:var(--pitch);color:#fff;border-color:var(--pitch)}
 .t i{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .t i.on{background:#1a5a9a;color:#fff;opacity:1}
 .bar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));z-index:5;background:var(--pitch);color:#fff;border:0;border-radius:999px;padding:13px 22px;font:600 16px -apple-system,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.28)}
@@ -133,14 +145,15 @@ function list(){CURI=null;inPlan=false;upd();
 }
 const ini=n=>{const w=n.trim().split(/\s+/);return(w.length>1?w[0][0]+w[w.length-1][0]:w[0].slice(0,2)).toUpperCase()};
 const badge=t=>t.id?'<img class="bd" alt="" src="https://cdn.sportmonks.com/images/soccer/teams/'+(t.id%32)+"/"+t.id+'.png" onerror="this.style.visibility=\'hidden\'">':'<span class="bd"></span>';
-function player(x,team){
-  const p=D.players[x.id];
-  const head='<span class="ph">'+esc(ini(x.n))+'</span>';
-  if(!p)return"<details><summary>"+head+'<span class="pb"><span class="nm">'+esc(x.n)+"</span></span></summary></details>";
-  const sq=L.map(([k,l])=>{const n=sum(p[k]);return'<i class="k-'+k+(n?"":" z")+(has(x.id,k)?" on":"")+'" data-p="'+x.id+'" data-k="'+k+'" data-t="'+esc(team)+'"><b>'+n+"</b>"+l+"</i>"}).join("");
+function player(x,team,o){
+  o=o||{};const p=D.players[x.id];
+  const head=(o.rank?'<span class="rk">'+o.rank+"</span>":"")+'<span class="ph">'+esc(ini(x.n))+"</span>";
+  const nm='<span class="nm">'+esc(x.n)+(o.tag?' <small class="tg">'+esc(team)+"</small>":"")+"</span>";
+  if(!p)return"<details><summary>"+head+'<span class="pb">'+nm+"</span></summary></details>";
+  const sq=L.map(([k,l])=>{const n=sum(p[k]);return'<i class="k-'+k+(n?"":" z")+(has(x.id,k)?" on":"")+(o.k===k?" hl":"")+'" data-p="'+x.id+'" data-k="'+k+'" data-t="'+esc(team)+'"><b>'+n+"</b>"+l+"</i>"}).join("");
   const hd='<div class="h"><span></span><em>Newest</em><em></em><em></em><em></em><em>Oldest</em></div>';
   const rows=L.map(([k,l])=>"<div><span>"+l+"</span>"+p[k].map(v=>'<em class="v k-'+k+(v?"":" z")+'">'+(v==null?"–":v)+"</em>").join("")+"</div>").join("");
-  return"<details><summary>"+head+'<span class="pb"><span class="nm">'+esc(x.n)+'</span><span class="t">'+sq+'</span></span><span class="ch"></span></summary><div class="g">'+hd+rows+"</div></details>";
+  return"<details><summary>"+head+'<span class="pb">'+nm+'<span class="t">'+sq+'</span></span><span class="ch"></span></summary><div class="g">'+hd+rows+"</div></details>";
 }
 function leaders(t){
   const defs=[["sot","Most shots on target"],["f","Most fouls"],["fd","Most fouled"],["c","Most cards"]];
@@ -151,16 +164,30 @@ function leaders(t){
   }).join("");
   return cells?'<div class="lds">'+cells+"</div>":"";
 }
-function side(t){
+const rank=(xs,k)=>xs.slice().sort((a,b)=>{const pa=D.players[a.id],pb=D.players[b.id];return(pb?sum(pb[k]):-1)-(pa?sum(pa[k]):-1)||((pb&&pb[k][0])||0)-((pa&&pa[k][0])||0)});
+let SORT="lineup",COMB=false;
+function controls(){
+  const o=[["lineup","Line-up order"],["sot","Shots on target"],["g","Goals"],["c","Cards"],["f","Fouls"],["fd","Times fouled"]];
+  return'<div class="ctl"><label>Rank players by<select onchange="SORT=this.value;show(CURI,1)">'+o.map(([k,l])=>'<option value="'+k+'"'+(k===SORT?" selected":"")+">"+l+"</option>").join("")+'</select></label><button class="pill'+(COMB?" on":"")+'" onclick="COMB=!COMB;show(CURI,1)">Both teams</button></div>';
+}
+function side(t,open){
   let h="<h3>"+badge(t)+esc(t.name)+"</h3>";
   if(!t.xi.length)return h+'<p class="note">No recent matches found for this team.</p>';
   h+='<p class="note">Likely XI: the starters from their last match ('+t.xiDate+"). Tap a player for each game, newest first. A dash means they did not play. Shots means shots on target. Tap a blue square to add that stat to My plan.</p>";
-  return h+leaders(t)+t.xi.map(x=>player(x,t.name)).join("");
+  const xs=SORT==="lineup"?t.xi:rank(t.xi,SORT);
+  return h+leaders(t)+'<details class="xi"'+(open?" open":"")+'><summary class="xs">Starting 11 · '+(SORT==="lineup"?"line-up order":"ranked by "+KN[SORT])+"</summary>"+xs.map((x,n)=>player(x,t.name,{rank:SORT==="lineup"?0:n+1,k:SORT})).join("")+"</details>";
 }
-function show(i){
+function show(i,keep){
   const f=D.fixtures[i];CURI=i;CURF=f.home.name+" v "+f.away.name+" · "+f.day+" "+f.ko;inPlan=false;upd();
-  app.innerHTML='<button class="back" onclick="list()">‹ All fixtures</button><div class="ko">'+f.ko+" · "+esc(f.day)+"</div>"+side(f.home)+side(f.away);
-  scrollTo(0,0);
+  const open=SORT!=="lineup"||COMB;
+  let h='<button class="back" onclick="list()">‹ All fixtures</button><div class="ko">'+f.ko+" · "+esc(f.day)+"</div>"+controls();
+  if(COMB){
+    const k=SORT==="lineup"?"sot":SORT;
+    const all=f.home.xi.map(x=>({x,tn:f.home.name})).concat(f.away.xi.map(x=>({x,tn:f.away.name})));
+    const order=rank(all.map(a=>a.x),k);
+    h+='<p class="note">Both likely line-ups together, ranked by '+KN[k]+" over the last 5 games, highest first. Tap a blue square to add that stat to My plan.</p>"+order.map((x,n)=>player(x,all.find(a=>a.x===x).tn,{rank:n+1,k,tag:1})).join("");
+  }else h+=side(f.home,open)+side(f.away,open);
+  app.innerHTML=h;if(!keep)scrollTo(0,0);
 }
 </script>
 </body>
