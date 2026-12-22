@@ -8,7 +8,7 @@
 :root{--bg:#eef2e9;--card:#fff;--ink:#15251b;--mute:#5f7266;--line:#d3dccd;--pitch:#1c5c3a;--chip:#e4ecdf}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif;padding:max(18px,env(safe-area-inset-top)) 16px max(40px,env(safe-area-inset-bottom))}
-main{max-width:620px;margin:0 auto}
+main{max-width:620px;margin:0 auto;padding-bottom:80px}
 h1,h2,h3,.ko{font-family:"Avenir Next Condensed","Arial Narrow",system-ui,sans-serif}
 h1{font-size:34px;margin:0;letter-spacing:.01em;line-height:0}
 .logo{display:block;height:48px;width:auto;max-width:100%}
@@ -35,6 +35,22 @@ summary::-webkit-details-marker{display:none}
 .ld{--b:#d4efdb;--c:#1f6a3a}
 .t i{font-style:normal;background:var(--b);color:var(--c);border-radius:8px;width:46px;padding:4px 0 3px;text-align:center;font-size:10px;font-weight:600;line-height:1.1;white-space:nowrap}
 .z{opacity:.38}
+.t i{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.t i.on{background:#1a5a9a;color:#fff;opacity:1}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));z-index:5;background:var(--pitch);color:#fff;border:0;border-radius:999px;padding:13px 22px;font:600 16px -apple-system,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.bar b{background:#fff;color:var(--pitch);border-radius:999px;padding:1px 8px;margin-left:6px}
+.bar.hide{display:none}
+.pk{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px}
+.pkh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pkh b{display:block}.pkh small{color:var(--mute);font-size:13px}
+.pkh button{background:none;border:0;color:var(--mute);font-size:18px;padding:0 4px}
+.pkg{display:flex;align-items:center;gap:6px;margin-top:8px}
+.pkt{font:700 28px/1 "Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;color:#1a5a9a}
+.pkc{font-size:12px;color:var(--mute);margin-right:auto}
+.pkg em{font-style:normal;background:#dbeafb;color:#1a5a9a;border-radius:5px;min-width:28px;text-align:center;padding:2px 0;font-weight:700;font-size:13px}
+.pa{display:flex;gap:8px;margin:14px 0 8px}
+.pa button{flex:1;border:0;border-radius:10px;padding:12px;font:600 16px -apple-system,system-ui,sans-serif;background:var(--pitch);color:#fff}
+.pa .ghost{background:var(--chip);color:var(--ink)}
 .t b{display:block;font:700 19px/1.05 "Avenir Next Condensed","Arial Narrow",system-ui,sans-serif}
 .ch{width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 4px 4px 0;flex:none;transition:transform .15s}
 details[open] .ch{transform:rotate(-135deg);margin:4px 4px 0 0}
@@ -58,17 +74,54 @@ details[open] .ch{transform:rotate(-135deg);margin:4px 4px 0 0}
 <p class="sub" id="sub">Loading fixtures…</p>
 <div id="app"></div>
 </main>
+<button id="bar" class="bar hide" onclick="plan()"></button>
 <script>
 const L=[["sot","Shots"],["g","Goals"],["c","Cards"],["f","Fouls"],["fd","Fouled"]];
 const sum=a=>a.reduce((s,v)=>s+(v||0),0);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const app=document.getElementById("app"),sub=document.getElementById("sub");
+let PLAN=[],CURI=null,CURF="",inPlan=false;
+try{PLAN=JSON.parse(localStorage.getItem("statscout-plan")||"[]")}catch(e){}
+const savePlan=()=>{try{localStorage.setItem("statscout-plan",JSON.stringify(PLAN))}catch(e){}};
+const KN={sot:"Shots on target",g:"Goals",c:"Cards",f:"Fouls",fd:"Fouled"};
+const has=(id,k)=>PLAN.some(x=>x.id==id&&x.k==k);
+function upd(){const b=document.getElementById("bar");b.innerHTML="My plan <b>"+PLAN.length+"</b>";b.classList.toggle("hide",!PLAN.length||inPlan)}
+app.addEventListener("click",e=>{
+  const i=e.target.closest("i[data-k]");if(!i)return;
+  e.preventDefault();
+  const id=+i.dataset.p,k=i.dataset.k,p=D.players[id];if(!p)return;
+  const j=PLAN.findIndex(x=>x.id==id&&x.k==k);
+  if(j>=0)PLAN.splice(j,1);else PLAN.push({id,k,n:p.n,t:i.dataset.t,fx:CURF,v:p[k],a:D.updated.slice(0,11)});
+  savePlan();i.classList.toggle("on",j<0);upd();
+});
+function plan(){
+  inPlan=true;upd();
+  const by={};PLAN.forEach((x,i)=>{(by[x.fx]=by[x.fx]||[]).push([x,i])});
+  let h='<button class="back" onclick="leave()">‹ Back</button><h2 style="margin-top:6px">My plan</h2>';
+  if(!PLAN.length)h+='<div class="empty">Nothing here yet. Tap a blue stat square on any player to add it.</div>';
+  Object.keys(by).forEach(fx=>{
+    h+='<p class="note" style="margin:14px 0 6px">'+esc(fx)+"</p>";
+    by[fx].forEach(([x,i])=>{
+      h+='<div class="pk"><div class="pkh"><div><b>'+esc(x.n)+"</b><small>"+esc(x.t)+" · "+KN[x.k]+'</small></div><button onclick="drop('+i+')" aria-label="Remove">✕</button></div><div class="pkg"><span class="pkt">'+sum(x.v)+'</span><span class="pkc">in last 5</span>'+x.v.map(v=>"<em>"+(v==null?"–":v)+"</em>").join("")+"</div></div>";
+    });
+  });
+  if(PLAN.length)h+='<div class="pa"><button onclick="share()">Share or copy plan</button><button class="ghost" onclick="clr()">Clear all</button></div><p class="note">Figures are the last-5-game numbers on the day each pick was added.</p>';
+  app.innerHTML=h;scrollTo(0,0);
+}
+function leave(){CURI==null?list():show(CURI)}
+function drop(i){PLAN.splice(i,1);savePlan();plan()}
+function clr(){if(PLAN.length&&confirm("Clear your whole plan?")){PLAN=[];savePlan();plan()}}
+function share(){
+  const t="My StatScout plan\n"+PLAN.map(x=>x.n+" ("+x.t+") – "+KN[x.k]+": "+sum(x.v)+" in last 5 ["+x.v.map(v=>v==null?"-":v).join(", ")+"]").join("\n")+"\nhttps://statscout.github.io/StatScout/";
+  if(navigator.share)navigator.share({text:t}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert("Plan copied"));
+}
 let D;
 fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{D=d;list()}).catch(()=>{
   sub.textContent="";
   app.innerHTML='<div class="empty">No stats yet. Run the update from the Actions tab on GitHub, then reload this page.</div>';
 });
-function list(){
+function list(){CURI=null;inPlan=false;upd();
   sub.textContent="Player form over the last 5 games. Updated "+D.updated+".";
   if(!D.fixtures.length){app.innerHTML='<div class="empty">No Premier League fixtures in the next 7 days.</div>';return}
   let h="",day="";
@@ -80,11 +133,11 @@ function list(){
 }
 const ini=n=>{const w=n.trim().split(/\s+/);return(w.length>1?w[0][0]+w[w.length-1][0]:w[0].slice(0,2)).toUpperCase()};
 const badge=t=>t.id?'<img class="bd" alt="" src="https://cdn.sportmonks.com/images/soccer/teams/'+(t.id%32)+"/"+t.id+'.png" onerror="this.style.visibility=\'hidden\'">':'<span class="bd"></span>';
-function player(x,tid){
+function player(x,team){
   const p=D.players[x.id];
   const head='<span class="ph">'+esc(ini(x.n))+'</span>';
   if(!p)return"<details><summary>"+head+'<span class="pb"><span class="nm">'+esc(x.n)+"</span></span></summary></details>";
-  const sq=L.map(([k,l])=>{const n=sum(p[k]);return'<i class="k-'+k+(n?"":" z")+'"><b>'+n+"</b>"+l+"</i>"}).join("");
+  const sq=L.map(([k,l])=>{const n=sum(p[k]);return'<i class="k-'+k+(n?"":" z")+(has(x.id,k)?" on":"")+'" data-p="'+x.id+'" data-k="'+k+'" data-t="'+esc(team)+'"><b>'+n+"</b>"+l+"</i>"}).join("");
   const hd='<div class="h"><span></span><em>Newest</em><em></em><em></em><em></em><em>Oldest</em></div>';
   const rows=L.map(([k,l])=>"<div><span>"+l+"</span>"+p[k].map(v=>'<em class="v k-'+k+(v?"":" z")+'">'+(v==null?"–":v)+"</em>").join("")+"</div>").join("");
   return"<details><summary>"+head+'<span class="pb"><span class="nm">'+esc(x.n)+'</span><span class="t">'+sq+'</span></span><span class="ch"></span></summary><div class="g">'+hd+rows+"</div></details>";
@@ -101,11 +154,11 @@ function leaders(t){
 function side(t){
   let h="<h3>"+badge(t)+esc(t.name)+"</h3>";
   if(!t.xi.length)return h+'<p class="note">No recent matches found for this team.</p>';
-  h+='<p class="note">Likely XI: the starters from their last match ('+t.xiDate+"). Tap a player for each game, newest first. A dash means they did not play. Shots means shots on target.</p>";
-  return h+leaders(t)+t.xi.map(x=>player(x,t.id)).join("");
+  h+='<p class="note">Likely XI: the starters from their last match ('+t.xiDate+"). Tap a player for each game, newest first. A dash means they did not play. Shots means shots on target. Tap a blue square to add that stat to My plan.</p>";
+  return h+leaders(t)+t.xi.map(x=>player(x,t.name)).join("");
 }
 function show(i){
-  const f=D.fixtures[i];
+  const f=D.fixtures[i];CURI=i;CURF=f.home.name+" v "+f.away.name+" · "+f.day+" "+f.ko;inPlan=false;upd();
   app.innerHTML='<button class="back" onclick="list()">‹ All fixtures</button><div class="ko">'+f.ko+" · "+esc(f.day)+"</div>"+side(f.home)+side(f.away);
   scrollTo(0,0);
 }
