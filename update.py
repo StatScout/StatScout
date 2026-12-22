@@ -4,7 +4,8 @@ from zoneinfo import ZoneInfo
 
 BASE = "https://api.sportmonks.com/v3/football"
 TOKEN = os.environ["SPORTMONKS_TOKEN"]
-STATS = {86: "sot", 52: "g", 84: "c", 56: "f", 96: "fd"}  # shots on target, goals, yellows, fouls, fouled
+STATS = {86: "sot", 52: "g", 84: "c", 56: "f", 96: "fd", 57: "sv", 79: "a"}  # shots on target, goals, yellows, fouls, fouled, saves, assists
+GK = 24  # position_id of a goalkeeper
 PL, FINISHED, GAMES = 8, 5, 5
 
 
@@ -39,29 +40,45 @@ def team(tid):
         return teams[tid]
     start = today - timedelta(days=75)
     games = [
-        f for f in get(f"/fixtures/between/{start}/{today}/{tid}", include="lineups.details")
+        f for f in get(f"/fixtures/between/{start}/{today}/{tid}", include="lineups.details;events;statistics;participants")
         if f["state_id"] == FINISHED
     ]
     games.sort(key=lambda f: f["starting_at"], reverse=True)
     games = games[:GAMES]  # index 0 = most recent
+    form = []
     for i, g in enumerate(games):
+        assists = {}
+        for e in g.get("events") or []:
+            if e["type_id"] == 14 and e.get("related_player_id"):  # goal: related player = assist
+                assists[e["related_player_id"]] = assists.get(e["related_player_id"], 0) + 1
         for l in g.get("lineups") or []:
             if l["team_id"] != tid or not l.get("details"):
                 continue  # not in this team, or did not play
-            p = players.setdefault(
-                l["player_id"], {"n": l["player_name"], **{k: [None] * GAMES for k in STATS.values()}}
-            )
+            keys = [k for k in STATS.values() if k != "sv" or l.get("position_id") == GK]
+            p = players.setdefault(l["player_id"], {"n": l["player_name"]})
+            for k in keys:
+                p.setdefault(k, [None] * GAMES)
             got = {STATS[d["type_id"]]: d["data"]["value"] for d in l["details"] if d["type_id"] in STATS}
-            for k in STATS.values():
+            got["a"] = max(got.get("a", 0), assists.get(l["player_id"], 0))
+            for k in keys:
                 p[k][i] = got.get(k, 0)  # played but no entry = 0
+        # result for the form guide, from each side's goals (team stat 52, own goals included)
+        goals = {x["participant_id"]: x["data"]["value"] for x in g.get("statistics") or [] if x["type_id"] == 52}
+        opp = next((q for q in g.get("participants") or [] if q["id"] != tid), None)
+        me = next((q for q in g.get("participants") or [] if q["id"] == tid), None)
+        if opp and me and (tid in goals or opp["id"] in goals):
+            gf, ga = goals.get(tid, 0), goals.get(opp["id"], 0)
+            form.append({"r": "W" if gf > ga else "L" if gf < ga else "D", "gf": gf, "ga": ga,
+                         "opp": opp["name"], "h": "H" if me["meta"]["location"] == "home" else "A",
+                         "d": g["starting_at"][:10]})
     xi = []
     if games:
         starters = sorted(
             (l for l in games[0].get("lineups") or [] if l["team_id"] == tid and l["type_id"] == 11),
             key=lambda l: l.get("formation_position") or 99,
         )
-        xi = [{"id": l["player_id"], "n": l["player_name"]} for l in starters]
-    teams[tid] = {"xi": xi, "xiDate": games[0]["starting_at"][:10] if games else None}
+        xi = [{"id": l["player_id"], "n": l["player_name"], **({"gk": True} if l.get("position_id") == GK else {})} for l in starters]
+    teams[tid] = {"xi": xi, "xiDate": games[0]["starting_at"][:10] if games else None, "form": form}
     return teams[tid]
 
 
