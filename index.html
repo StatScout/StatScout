@@ -92,17 +92,17 @@ details[open] .ch{transform:rotate(-135deg);margin:4px 4px 0 0}
 .hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(28,92,58,.05) 0 38px,transparent 38px 76px);animation:pan 14s linear infinite}
 .hero>:not(.ch){position:relative;z-index:1}
 .hl{display:block;width:100%;max-width:420px;height:auto;margin:6px auto 14px;animation:pop .8s cubic-bezier(.2,.9,.3,1.2) both}
-.hero h2{font-size:27px;line-height:1.12;margin:0 0 10px;color:var(--ink);animation:rise .7s .25s both}
-.hero p{color:var(--mute);margin:0;font-size:15px;line-height:1.5;animation:rise .7s .4s both}
+.hero h2{font:italic 800 38px/.98 "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.005em;margin:0 0 12px;color:var(--ink);animation:rise .7s .25s both}
+.hero p{color:var(--mute);margin:0;font:500 16px/1.45 "Barlow","Avenir Next",-apple-system,sans-serif;animation:rise .7s .4s both}
 .hero p b{color:var(--pitch)}
 .sc{position:absolute!important;display:inline-block;white-space:nowrap;z-index:0;background:#dbeafb;color:#1a5a9a;border-radius:8px;padding:4px 9px;font:700 12px -apple-system,system-ui,sans-serif;opacity:0;animation:fl 6s ease-in infinite}
 .sc.g{background:#d4efdb;color:#1f6a3a}
-.lg{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:16px;padding:16px 18px;margin:0 0 10px;font:800 22px -apple-system,system-ui,sans-serif;background:linear-gradient(120deg,#14492d,#1f7a47,#14492d);background-size:200% 100%;color:#fff;text-align:left;box-shadow:0 8px 20px rgba(28,92,58,.35);animation:glow 3.2s ease-in-out infinite,pan2 6s linear infinite}
+.lg{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:16px;padding:16px 18px;margin:0 0 10px;font:italic 800 28px/1 "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.01em;background:linear-gradient(120deg,#14492d,#1f7a47,#14492d);background-size:200% 100%;color:#fff;text-align:left;box-shadow:0 8px 20px rgba(28,92,58,.35);animation:glow 3.2s ease-in-out infinite,pan2 6s linear infinite}
 .lg:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);animation:sh 3.6s ease-in-out infinite}
 .lg:active{transform:scale(.98)}
 .lgi{flex:none;width:54px;height:54px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:28px}
 .lgi img{width:40px;height:40px;object-fit:contain}
-.lg span{flex:1}.lg small{display:block;font-weight:500;font-size:13px;opacity:.85;margin-top:2px}
+.lg span{flex:1;white-space:nowrap}.lg small{display:block;font:500 14px "Barlow","Avenir Next",-apple-system,sans-serif;text-transform:none;letter-spacing:0;opacity:.85;margin-top:4px}
 .lg em{font-style:normal;font-size:30px;flex:none}
 @keyframes pan{to{background-position:76px 0;transform:translateX(76px)}}
 @keyframes pan2{to{background-position:-200% 0}}
@@ -114,6 +114,7 @@ details[open] .ch{transform:rotate(-135deg);margin:4px 4px 0 0}
 @media(prefers-reduced-motion:reduce){.hero:before,.hl,.hero h2,.hero p,.sc,.lg,.lg:after{animation:none}.sc{opacity:1}}
 .empty{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=Barlow+Condensed:ital,wght@1,700;1,800&display=swap" rel="stylesheet">
 </head>
 <body>
 <main>
@@ -175,14 +176,14 @@ function home(){CURI=null;inPlan=false;atHome=true;upd();sub.textContent="";h1.s
   const c=(t,x,y,d,g)=>'<span class="sc'+(g?" g":"")+'" style="left:'+x+'%;bottom:'+y+'px;animation-delay:'+d+'s">'+t+"</span>";
   app.innerHTML='<div class="hero">'+c("3 SOT",5,18,0)+c("2 Goals",30,34,1.2,1)+c("5 Assists",70,12,2.4,1)+c("6 Saves",78,36,3.6)+c("1 Card",12,40,4.8)+c("4 Fouled",38,10,.6)
   +'<img class="hl" alt="StatScout" src="'+LOGO+'"><h2>Your football stats in one simple place</h2>'
-  +'<p>See how every player has done over their <b>last 5 games</b>: shots on target, goals, assists, cards, fouls and keeper saves. Tap any stat to add it to <b>My plan</b> and build your own ideas from the numbers.</p></div>'
+  +'<p>Every player\u2019s <b>last 5 games</b>, ready before kick-off. Shots on target, goals, assists, cards, fouls and keeper saves, all in one place. Tap any stat to add it to <b>My plan</b> and build your own picks.</p></div>'
   +'<button class="lg" onclick="list(\'pl\')"><i class="lgi"><img alt="" src="https://cdn.sportmonks.com/images/soccer/leagues/8/8.png" onerror="this.parentNode.textContent=\'\\u26BD\'"></i><span>Premier League<small>This week\u2019s fixtures</small></span><em>\u203a</em></button>'
   +(D&&D.updated?'<p class="note" style="text-align:center">Stats updated '+esc(D.updated)+'.</p>':'');scrollTo(0,0);
 }
 function list(l){if(l)LG=l;CURI=null;atHome=false;h1.style.display="";inPlan=false;upd();
   sub.textContent="Player form over the last 5 games. Updated "+D.updated+".";
   if(!D.fixtures.some(f=>(f.lg||"pl")==LG)){app.innerHTML='<button class="back" onclick="home()">\u2039 Home</button><div class="empty">No '+LN[LG]+' fixtures in the next 7 days.</div>';return}
-  let h='<button class="back" onclick="home()">\u2039 Home</button><h2 style="margin-top:6px">'+LN[LG]+'</h2>',day="";
+  let h='<button class="back" onclick="home()">\u2039 Home</button>',day="";
   D.fixtures.forEach((f,i)=>{
     if((f.lg||"pl")!=LG)return;
     if(f.day!==day){day=f.day;h+="<h2>"+esc(day)+"</h2>"}
