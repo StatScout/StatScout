@@ -87,6 +87,15 @@ details[open] .ch{transform:rotate(-135deg);margin:4px 4px 0 0}
 .ld b{display:block;font-size:14px;padding-right:30px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
 .ld span{position:absolute;right:10px;bottom:7px;font:700 24px/1 "Avenir Next Condensed","Arial Narrow",system-ui,sans-serif}
 .g .h em{background:none;font-size:10px;color:var(--mute)}
+.hero{padding:18px 4px 10px}
+.hero h2{font-size:30px;line-height:1.1;margin:8px 0 10px;color:var(--ink)}
+.hero p{color:var(--mute);margin:0 0 18px;font-size:16px}
+.pts{list-style:none;padding:0;margin:0 0 22px}
+.pts li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 8px;font-size:15px}
+.pts b{color:var(--pitch)}
+.lg{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-radius:12px;padding:16px 18px;margin:0 0 10px;font:700 18px -apple-system,system-ui,sans-serif;background:var(--pitch);color:#fff;text-align:left}
+.lg small{font-weight:500;font-size:13px;opacity:.85;display:block}
+.lg.soon{background:var(--chip);color:var(--mute);border:1px dashed var(--line)}
 .empty{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
 </style>
 </head>
@@ -141,14 +150,21 @@ function share(){
   else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert("Plan copied"));
 }
 let D;
-fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{D=d;list()}).catch(()=>{
+fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{D=d;home()}).catch(()=>{
   sub.textContent="";
   app.innerHTML='<div class="empty">No stats yet. Run the update from the Actions tab on GitHub, then reload this page.</div>';
 });
+function home(){CURI=null;inPlan=false;upd();sub.textContent="";
+  app.innerHTML='<div class="hero"><h2>Your football stats in one simple place</h2><p>Build your own ideas from each player\u2019s last 5 games, then make up your own mind.</p></div>'
+  +'<ul class="pts"><li><b>Last 5 games</b> for every player in the weekend\u2019s fixtures</li><li><b>Shots on target, goals, assists, cards, fouls</b> and keeper saves</li><li><b>My plan</b>: tap any stat to save your picks</li></ul>'
+  +'<button class="lg" onclick="list()"><span>Premier League<small>This week\u2019s fixtures</small></span><span>\u203a</span></button>'
+  +'<button class="lg soon" disabled><span>Championship<small>Coming soon</small></span></button>'
+  +(D&&D.updated?'<p class="note">Stats updated '+esc(D.updated)+'.</p>':'');scrollTo(0,0);
+}
 function list(){CURI=null;inPlan=false;upd();
   sub.textContent="Player form over the last 5 games. Updated "+D.updated+".";
-  if(!D.fixtures.length){app.innerHTML='<div class="empty">No Premier League fixtures in the next 7 days.</div>';return}
-  let h="",day="";
+  if(!D.fixtures.length){app.innerHTML='<button class="back" onclick="home()">\u2039 Home</button><div class="empty">No Premier League fixtures in the next 7 days.</div>';return}
+  let h='<button class="back" onclick="home()">\u2039 Home</button><h2 style="margin-top:6px">Premier League</h2>',day="";
   D.fixtures.forEach((f,i)=>{
     if(f.day!==day){day=f.day;h+="<h2>"+esc(day)+"</h2>"}
     h+='<button class="fx" onclick="show('+i+')"><span class="ko">'+f.ko+'</span><span class="tm">'+badge(f.home)+"<small>"+esc(f.home.name)+'</small></span><span class="vs">vs</span><span class="tm">'+badge(f.away)+"<small>"+esc(f.away.name)+"</small></span></button>";
