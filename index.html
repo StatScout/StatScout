@@ -31,14 +31,22 @@ summary::-webkit-details-marker{display:none}
 .pb{flex:1;min-width:0}
 .nm{font-weight:600;display:block;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t{display:flex;gap:5px}
-.t i{font-style:normal;background:var(--chip);border-radius:6px;width:40px;padding:3px 0 2px;text-align:center;font-size:10px;line-height:1.15;color:var(--mute)}
-.t b{display:block;color:var(--ink);font-size:14px}
+.k-sot{--b:#dbeafb;--c:#1a5a9a}.k-g{--b:#d4efdb;--c:#1f6a3a}.k-c{--b:#fff0b3;--c:#7a5c00}.k-f{--b:#fbdcd1;--c:#a8431f}.k-fd{--b:#d2ece8;--c:#17635a}
+.t i{font-style:normal;background:var(--b);color:var(--c);border-radius:8px;width:46px;padding:4px 0 3px;text-align:center;font-size:10px;font-weight:600;line-height:1.1;white-space:nowrap}
+.z{opacity:.38}
+.t b{display:block;font:700 19px/1.05 "Avenir Next Condensed","Arial Narrow",system-ui,sans-serif}
 .ch{width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 4px 4px 0;flex:none;transition:transform .15s}
 details[open] .ch{transform:rotate(-135deg);margin:4px 4px 0 0}
 .g{padding:0 10px 10px}
 .g div{display:grid;grid-template-columns:58px repeat(5,1fr);gap:4px;align-items:center;padding:3px 0;font-size:13px}
 .g span{color:var(--mute)}
 .g em{font-style:normal;text-align:center;background:var(--chip);border-radius:5px;padding:2px 0;font-variant-numeric:tabular-nums}
+.g em.v{background:var(--b);color:var(--c);font-weight:700}
+.lds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}
+.ld{position:relative;background:var(--b);color:var(--c);border-radius:10px;padding:8px 10px}
+.ld small{display:block;font-size:11px;font-weight:600}
+.ld b{display:block;font-size:14px;padding-right:30px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.ld span{position:absolute;right:10px;bottom:7px;font:700 24px/1 "Avenir Next Condensed","Arial Narrow",system-ui,sans-serif}
 .g .h em{background:none;font-size:10px;color:var(--mute)}
 .empty{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
 </style>
@@ -50,7 +58,7 @@ details[open] .ch{transform:rotate(-135deg);margin:4px 4px 0 0}
 <div id="app"></div>
 </main>
 <script>
-const L=[["sot","On target"],["g","Goals"],["c","Cards"],["f","Fouls"],["fd","Fouled"]];
+const L=[["sot","Shots"],["g","Goals"],["c","Cards"],["f","Fouls"],["fd","Fouled"]];
 const sum=a=>a.reduce((s,v)=>s+(v||0),0);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const app=document.getElementById("app"),sub=document.getElementById("sub");
@@ -75,16 +83,25 @@ function player(x,tid){
   const p=D.players[x.id];
   const head='<span class="ph">'+esc(ini(x.n))+'</span>';
   if(!p)return"<details><summary>"+head+'<span class="pb"><span class="nm">'+esc(x.n)+"</span></span></summary></details>";
-  const sq=L.map(([k,l])=>"<i><b>"+sum(p[k])+"</b>"+l+"</i>").join("");
+  const sq=L.map(([k,l])=>{const n=sum(p[k]);return'<i class="k-'+k+(n?"":" z")+'"><b>'+n+"</b>"+l+"</i>"}).join("");
   const hd='<div class="h"><span></span><em>Newest</em><em></em><em></em><em></em><em>Oldest</em></div>';
-  const rows=L.map(([k,l])=>"<div><span>"+l+"</span>"+p[k].map(v=>"<em>"+(v==null?"–":v)+"</em>").join("")+"</div>").join("");
+  const rows=L.map(([k,l])=>"<div><span>"+l+"</span>"+p[k].map(v=>'<em class="v k-'+k+(v?"":" z")+'">'+(v==null?"–":v)+"</em>").join("")+"</div>").join("");
   return"<details><summary>"+head+'<span class="pb"><span class="nm">'+esc(x.n)+'</span><span class="t">'+sq+'</span></span><span class="ch"></span></summary><div class="g">'+hd+rows+"</div></details>";
+}
+function leaders(t){
+  const defs=[["sot","Most shots on target"],["f","Most fouls"],["fd","Most fouled"],["c","Most cards"]];
+  const cells=defs.map(([k,l])=>{
+    let best=null,bv=0;
+    t.xi.forEach(x=>{const p=D.players[x.id];if(!p)return;const v=sum(p[k]);if(v>bv){bv=v;best=x}});
+    return best?'<div class="ld k-'+k+'"><small>'+l+"</small><b>"+esc(best.n)+"</b><span>"+bv+"</span></div>":"";
+  }).join("");
+  return cells?'<div class="lds">'+cells+"</div>":"";
 }
 function side(t){
   let h="<h3>"+badge(t)+esc(t.name)+"</h3>";
   if(!t.xi.length)return h+'<p class="note">No recent matches found for this team.</p>';
-  h+='<p class="note">Likely XI: the starters from their last match ('+t.xiDate+"). Tap a player for each game, newest first. A dash means they did not play.</p>";
-  return h+t.xi.map(x=>player(x,t.id)).join("");
+  h+='<p class="note">Likely XI: the starters from their last match ('+t.xiDate+"). Tap a player for each game, newest first. A dash means they did not play. Shots means shots on target.</p>";
+  return h+leaders(t)+t.xi.map(x=>player(x,t.id)).join("");
 }
 function show(i){
   const f=D.fixtures[i];
