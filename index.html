@@ -176,7 +176,7 @@ function home(){CURI=null;inPlan=false;atHome=true;upd();sub.textContent="";h1.s
   const c=(t,x,y,d,g)=>'<span class="stc'+(g?" g":"")+'" style="left:'+x+'%;bottom:'+y+'px;animation-delay:'+d+'s">'+t+"</span>";
   app.innerHTML='<div class="hero">'+c("3 SOT",5,18,0)+c("2 Goals",30,34,1.2,1)+c("5 Assists",70,12,2.4,1)+c("6 Saves",78,36,3.6)+c("1 Card",12,40,4.8)+c("4 Fouled",38,10,.6)
   +'<img class="hl" alt="StatScout" src="'+LOGO+'"><h2>Your football stats in one simple place</h2>'
-  +'<p>Every player\u2019s <b>last 5 games</b>, ready before kick-off. Shots on target, goals, assists, cards, fouls and keeper saves, all in one place. Tap any stat to add it to <b>My plan</b> and build your own picks.</p></div>'
+  +'<p>The likely starting 11 for each fixture, with each player\u2019s <b>last 5 games</b> ready before kick-off. Shots on target, goals, assists, cards, fouls and keeper saves, all in one place. Tap any stat to add it to <b>My plan</b> and build your own picks.</p></div>'
   +'<button class="lg" onclick="list(\'pl\')"><i class="lgi"><img alt="" src="https://cdn.sportmonks.com/images/soccer/leagues/8/8.png" onerror="this.parentNode.textContent=\'\\u26BD\'"></i><span>Premier League<small>This week\u2019s fixtures</small></span><em>\u203a</em></button>'
   +(D&&D.updated?'<p class="note" style="text-align:center">Stats updated '+esc(D.updated)+'.</p>':'');scrollTo(0,0);
 }
