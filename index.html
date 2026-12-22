@@ -169,7 +169,7 @@ function player(x,team,o){
   return"<details><summary>"+head+'<span class="pb">'+nm+'<span class="t">'+sq+'</span></span><span class="ch"></span></summary><div class="g">'+hd+rows+"</div></details>";
 }
 function leaders(t){
-  const defs=[["sot","Most shots on target"],["a","Most assists"],["f","Most fouls"],["fd","Most fouled"],["c","Most cards"],["sv","Most saves"]];
+  const defs=[["sot","Most shots on target"],["g","Most goals"],["a","Most assists"],["f","Most fouls"],["fd","Most fouled"],["c","Most cards"]];
   const cells=defs.map(([k,l])=>{
     let best=null,bv=0;
     t.xi.forEach(x=>{const p=D.players[x.id];if(!p)return;const v=sum(p[k]);if(v>bv){bv=v;best=x}});
