@@ -132,6 +132,7 @@ details[open] .ch{transform:rotate(-135deg);margin:4px 4px 0 0}
 .cb{width:100%;border:1px solid var(--pitch);background:var(--card);color:var(--pitch);border-radius:12px;padding:13px;margin:0 0 4px;font:700 17px "Barlow",-apple-system,system-ui,sans-serif}
 .xs.lu small{display:block;font:500 14px "Barlow",-apple-system,sans-serif;color:var(--mute);margin-top:2px}
 .cf{display:inline-block;background:#d4efdb;color:#1f6a3a;border-radius:6px;padding:2px 8px;font:700 12px "Barlow",-apple-system,sans-serif;margin-left:8px;vertical-align:middle}
+.cf.pr{background:#fdecc8;color:#8a5a00}
 .fmn{display:inline-block;color:var(--mute);font:600 14px "Barlow",-apple-system,sans-serif;margin-left:8px}
 .pitch{position:relative;height:470px;margin:8px 0 4px;border-radius:12px;border:2px solid rgba(255,255,255,.7);box-shadow:0 0 0 1px #1f6a3a;overflow:hidden;background:repeating-linear-gradient(0deg,#2f8f55 0 47px,#2a8350 47px 94px)}
 .pitch:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid rgba(255,255,255,.5)}
@@ -272,9 +273,11 @@ function pitch(t){
   });
   return h+"</div>";
 }
+// TESTING SWITCH: true = show the predicted line-up on the pitch now. Set to false to wait for the confirmed line-up.
+const SHOW_PREDICTED=true;
 function lineupBox(t,f){
-  if(!t.conf){const q=f.ko.split(":").map(Number);return'<details class="xi"><summary class="xs lu">Starting 11<small>Line-up available from: '+hm(q[0]*60+q[1]-60)+'</small></summary><p class="note" style="margin:8px 4px">Not released yet. Compare stats uses the predicted line-up until it is.</p></details>'}
-  return'<details class="xi"><summary class="xs">Starting 11<span class="cf">Confirmed</span>'+(t.fm?'<span class="fmn">'+esc(t.fm)+"</span>":"")+"</summary>"+pitch(t)+"</details>";
+  if(!t.conf&&!SHOW_PREDICTED){const q=f.ko.split(":").map(Number);return'<details class="xi"><summary class="xs lu">Starting 11<small>Line-up available from: '+hm(q[0]*60+q[1]-60)+'</small></summary><p class="note" style="margin:8px 4px">Not released yet. Compare stats uses the predicted line-up until it is.</p></details>'}
+  return'<details class="xi"><summary class="xs">Starting 11<span class="cf'+(t.conf?"":" pr")+'">'+(t.conf?"Confirmed":"Predicted")+"</span>"+(t.fm?'<span class="fmn">'+esc(t.fm)+"</span>":"")+"</summary>"+pitch(t)+"</details>";
 }
 function side(t,f){
   let h="<h3>"+badge(t)+esc(t.name)+"</h3>";
