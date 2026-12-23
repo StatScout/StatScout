@@ -130,6 +130,19 @@ details[open] .ch{transform:rotate(-135deg);margin:4px 4px 0 0}
 .ct.z{opacity:.55}
 .ct.on{background:#1a5a9a;color:#fff;border-color:#1a5a9a;opacity:1}
 .cb{width:100%;border:1px solid var(--pitch);background:var(--card);color:var(--pitch);border-radius:12px;padding:13px;margin:0 0 4px;font:700 17px "Barlow",-apple-system,system-ui,sans-serif}
+.xs.lu small{display:block;font:500 14px "Barlow",-apple-system,sans-serif;color:var(--mute);margin-top:2px}
+.cf{display:inline-block;background:#d4efdb;color:#1f6a3a;border-radius:6px;padding:2px 8px;font:700 12px "Barlow",-apple-system,sans-serif;margin-left:8px;vertical-align:middle}
+.fmn{display:inline-block;color:var(--mute);font:600 14px "Barlow",-apple-system,sans-serif;margin-left:8px}
+.pitch{position:relative;height:470px;margin:8px 0 4px;border-radius:12px;border:2px solid rgba(255,255,255,.7);box-shadow:0 0 0 1px #1f6a3a;overflow:hidden;background:repeating-linear-gradient(0deg,#2f8f55 0 47px,#2a8350 47px 94px)}
+.pitch:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid rgba(255,255,255,.5)}
+.pcir{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border:2px solid rgba(255,255,255,.5);border-radius:50%}
+.pbox{position:absolute;left:24%;width:52%;height:13%;border:2px solid rgba(255,255,255,.5)}
+.pbox.b{bottom:0;border-bottom:0}.pbox.t{top:0;border-top:0}
+.pp{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;width:auto}
+.pn{width:38px;height:38px;border-radius:50%;background:#fff;color:#14492d;display:flex;align-items:center;justify-content:center;font:700 17px "Barlow Condensed","Avenir Next Condensed",system-ui,sans-serif;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+.pp.gk .pn{background:#ffd84d;color:#3a2f00}
+.pl{margin-top:3px;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font:600 12.5px "Barlow",-apple-system,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.plist div{padding:6px 4px;border-bottom:1px solid var(--line)}
 .empty{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
@@ -245,18 +258,42 @@ function formBox(t){
   const rows=f.map(r=>'<div class="fr"><span class="fb '+r.r+'">'+r.r+"</span><span><b>"+r.gf+"–"+r.ga+"</b> vs "+esc(r.opp)+" ("+r.h+")</span><small>"+fdate(r.d)+"</small></div>").join("");
   return'<details class="xi fm"><summary class="xs"><span class="fs">Form '+chips+'<span class="rec">'+c.W+"W "+c.D+"D "+c.L+'L</span></span></summary><div class="fl">'+rows+'<p class="note" style="margin:6px 0">'+(f.length>1?"Last "+f.length+" matches, newest first. In the badges, the latest result is on the right.":"Latest match.")+"</p></div></details>";
 }
-function side(t,open){
+const sn=n=>{const w=n.trim().split(/\s+/);return w.length>1?w.slice(1).join(" "):w[0]};
+const hm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+function pitch(t){
+  const xs=t.xi;
+  if(xs.some(x=>!x.ff))return'<div class="plist">'+xs.map(x=>"<div>"+esc(x.n)+"</div>").join("")+"</div>";
+  const rows={};xs.forEach(x=>{const q=x.ff.split(":").map(Number);(rows[q[0]]=rows[q[0]]||[]).push([q[1],x])});
+  const rk=Object.keys(rows).map(Number).sort((a,b)=>a-b),R=rk.length;
+  let h='<div class="pitch"><i class="pbox b"></i><i class="pbox t"></i><i class="pcir"></i>';
+  rk.forEach((r,ri)=>{
+    const row=rows[r].sort((a,b)=>a[0]-b[0]),y=R>1?91-ri*(82/(R-1)):50;
+    row.forEach(([c,x],ci)=>{h+='<div class="pp'+(x.gk?" gk":"")+'" style="left:'+((ci+.5)/row.length*100)+"%;top:"+y+'%"><span class="pn">'+(x.num||esc(ini(x.n)))+'</span><span class="pl">'+esc(sn(x.n))+"</span></div>"});
+  });
+  return h+"</div>";
+}
+function lineupBox(t,f){
+  if(!t.conf){const q=f.ko.split(":").map(Number);return'<details class="xi"><summary class="xs lu">Starting 11<small>Line-up available from: '+hm(q[0]*60+q[1]-60)+'</small></summary><p class="note" style="margin:8px 4px">Not released yet. Compare stats uses the predicted line-up until it is.</p></details>'}
+  return'<details class="xi"><summary class="xs">Starting 11<span class="cf">Confirmed</span>'+(t.fm?'<span class="fmn">'+esc(t.fm)+"</span>":"")+"</summary>"+pitch(t)+"</details>";
+}
+function side(t,f){
   let h="<h3>"+badge(t)+esc(t.name)+"</h3>";
   if(!t.xi.length)return h+'<p class="note">No recent matches found for this team.</p>';
-  h+='<p class="note">Likely XI: the starters from their last match ('+t.xiDate+"). Tap a player for each game, newest first. A dash means they did not play. Shots means shots on target. Tap a blue square to add that stat to My plan.</p>";
-  const xs=SORT==="lineup"?t.xi:rank(t.xi,SORT);
-  return h+formBox(t)+leaders(t)+'<details class="xi"'+(open?" open":"")+'><summary class="xs">Starting 11</summary>'+xs.map((x,n)=>player(x,t.name,{rank:SORT==="lineup"?0:n+1,k:SORT})).join("")+"</details>";
+  h+='<p class="note">'+(t.conf?"Confirmed line-up.":"Predicted line-up: the starters from their last match ("+t.xiDate+").")+" Use Compare stats to see player numbers. Shots means shots on target.</p>";
+  return h+formBox(t)+leaders(t)+lineupBox(t,f);
+}
+function show(i,keep){
+  const f=D.fixtures[i];CURI=i;CURF=f.home.name+" v "+f.away.name+" · "+f.day+" "+f.ko;inPlan=false;upd();
+  let h='<button class="back" onclick="list()">‹ All fixtures</button><div class="ko">'+f.ko+" · "+esc(f.day)+"</div>";
+  h+=CMP?cmp(f):controls()+side(f.home,f)+side(f.away,f);
+  app.innerHTML=h;if(!keep)scrollTo(0,0);
 }
 function cmp(f){
   const st=[["sot","Shots on target"],["g","Goals"],["a","Assists"],["c","Cards"],["f","Fouls"],["fd","Fouled"],["sv","Saves"]];
   let h='<button class="cb" onclick="CMP=false;show(CURI)">\u2039 Back to line-ups</button><h2 style="margin:12px 0 8px">Compare stats</h2>'
    +'<div class="cmpb">'+st.map(([k,l])=>'<button class="chp'+(k===CST?" on":"")+'" onclick="CST=\''+k+'\';show(CURI,1)">'+l+"</button>").join("")+"</div>"
-   +'<div class="seg">'+[["both","Both teams"],["home",f.home.name],["away",f.away.name]].map(([k,l])=>'<button class="'+(k===CTM?"on":"")+'" onclick="CTM=\''+k+'\';show(CURI,1)">'+esc(l)+"</button>").join("")+"</div>";
+   +'<div class="seg">'+[["both","Both teams"],["home",f.home.name],["away",f.away.name]].map(([k,l])=>'<button class="'+(k===CTM?"on":"")+'" onclick="CTM=\''+k+'\';show(CURI,1)">'+esc(l)+"</button>").join("")+"</div>"
+   +'<p class="note" style="margin:0 0 8px">Line-ups: '+esc(f.home.name)+" "+(f.home.conf?"confirmed":"predicted")+" · "+esc(f.away.name)+" "+(f.away.conf?"confirmed":"predicted")+".</p>";
   let all=[];
   if(CTM!=="away")all=all.concat(f.home.xi.map(x=>({x,tn:f.home.name})));
   if(CTM!=="home")all=all.concat(f.away.xi.map(x=>({x,tn:f.away.name})));
@@ -270,13 +307,6 @@ function cmp(f){
     const p=D.players[a.x.id],t=sum(p[k]),w=t?Math.max(5,Math.round(t/mx*100)):0;
     return'<div class="cr"><span class="cbar" style="width:'+w+'%"></span><span class="rk">'+(n+1)+'</span><span class="ph">'+esc(ini(a.x.n))+'</span><span class="pb"><span class="nm">'+esc(a.x.n)+'</span><small class="tt">'+esc(a.tn)+'</small><span class="cg">'+(p[k]||NO).map(v=>"<em"+(v?' class="v"':"")+">"+(v==null?"\u2013":v)+"</em>").join("")+'</span></span><i class="ct'+(t?"":" z")+(has(a.x.id,k)?" on":"")+'" data-p="'+a.x.id+'" data-k="'+k+'" data-t="'+esc(a.tn)+'"><b>'+t+"</b>last 5</i></div>";
   }).join("");
-}
-function show(i,keep){
-  const f=D.fixtures[i];CURI=i;CURF=f.home.name+" v "+f.away.name+" · "+f.day+" "+f.ko;inPlan=false;upd();
-  const open=SORT!=="lineup";
-  let h='<button class="back" onclick="list()">‹ All fixtures</button><div class="ko">'+f.ko+" · "+esc(f.day)+"</div>";
-  h+=CMP?cmp(f):controls()+side(f.home,open)+side(f.away,open);
-  app.innerHTML=h;if(!keep)scrollTo(0,0);
 }
 </script>
 </body>
