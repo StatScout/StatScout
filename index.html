@@ -235,8 +235,7 @@ const g0=(p,k)=>p&&p[k]?p[k][0]||0:0;
 const rank=(xs,k)=>xs.slice().sort((a,b)=>{const pa=D.players[a.id],pb=D.players[b.id];return(pb?sum(pb[k]):-1)-(pa?sum(pa[k]):-1)||g0(pb,k)-g0(pa,k)});
 let SORT="lineup",CMP=false,CST="sot",CTM="both";
 function controls(){
-  const o=[["lineup","Line-up order"],["sot","Shots on target"],["g","Goals"],["a","Assists"],["sv","Saves (goalkeepers)"],["c","Cards"],["f","Fouls"],["fd","Times fouled"]];
-  return'<div class="ctl"><label>Rank players by<select onchange="SORT=this.value;show(CURI,1)">'+o.map(([k,l])=>'<option value="'+k+'"'+(k===SORT?" selected":"")+">"+l+"</option>").join("")+'</select></label></div><button class="cb" onclick="CMP=true;show(CURI)">Compare stats between players</button>';
+  return'<button class="cb" onclick="CMP=true;show(CURI)">Compare stats between players</button>';
 }
 function fdate(d){return new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}
 function formBox(t){
@@ -251,7 +250,7 @@ function side(t,open){
   if(!t.xi.length)return h+'<p class="note">No recent matches found for this team.</p>';
   h+='<p class="note">Likely XI: the starters from their last match ('+t.xiDate+"). Tap a player for each game, newest first. A dash means they did not play. Shots means shots on target. Tap a blue square to add that stat to My plan.</p>";
   const xs=SORT==="lineup"?t.xi:rank(t.xi,SORT);
-  return h+formBox(t)+leaders(t)+'<details class="xi"'+(open?" open":"")+'><summary class="xs">Starting 11 · '+(SORT==="lineup"?"line-up order":"ranked by "+KN[SORT])+"</summary>"+xs.map((x,n)=>player(x,t.name,{rank:SORT==="lineup"?0:n+1,k:SORT})).join("")+"</details>";
+  return h+formBox(t)+leaders(t)+'<details class="xi"'+(open?" open":"")+'><summary class="xs">Starting 11</summary>'+xs.map((x,n)=>player(x,t.name,{rank:SORT==="lineup"?0:n+1,k:SORT})).join("")+"</details>";
 }
 function cmp(f){
   const st=[["sot","Shots on target"],["g","Goals"],["a","Assists"],["c","Cards"],["f","Fouls"],["fd","Fouled"],["sv","Saves"]];
